@@ -272,6 +272,11 @@ const aviso = contenido => `<section><div class="ancho"><div class="vacio">${con
 const botonWA = (texto, rotulo) => `<a class="boton-wa" href="${enlaceWA(texto)}" target="_blank" rel="noopener">${ICONO_WA} ${rotulo}</a>`;
 const cumple = (p, f) => (!f.tipo || p.tipo === f.tipo) && (!f.loc || p.loc === f.loc);
 
+// Cómo se nombra una propiedad en el mensaje de WhatsApp: código, título y dirección. El enlace va al final,
+// para que quien lo recibe abra la ficha y vea las fotos.
+const referencia = p => `la propiedad ${p.codigo}: ${p.titulo}${direccion(p) ? ` (${[p.dir, p.loc].filter(Boolean).join(', ')})` : ''}`;
+const enlaceFicha = p => `https://megaconsultora.github.io/#/propiedad/${p.id}`;
+
 // ---------- Vistas ----------
 function vistaInicio() {
   const portada = `<div class="portada"><div class="ancho"><div><h1>Encontrá tu próximo lugar</h1><p>Ventas y alquileres en Humberto 1° y la zona. Te acompañamos desde la primera visita.</p></div><img class="logo-portada" src="img/logo.png" alt="MeGa Consultora Inmobiliaria"></div></div>`;
@@ -319,12 +324,11 @@ function vistaFicha(p) {
   const total = p.fotos.length + (p.video ? 1 : 0);
   actual = Math.min(actual, Math.max(total - 1, 0));
   const enVideo = p.video && actual === p.fotos.length;
-  const referencia = `la propiedad ${p.codigo}: ${p.titulo}${direccion(p) ? ` (${[p.dir, p.loc].filter(Boolean).join(', ')})` : ''}`;
   const boton = p.cerrada
-    ? botonWA(`Hola, vi que ${referencia} ya no está disponible. ¿Tienen algo parecido?`, 'Consultar por parecidas')
+    ? botonWA(`Hola, vi que ${referencia(p)} ya no está disponible. ¿Tienen algo parecido?\n${enlaceFicha(p)}`, 'Consultar por parecidas')
     : pideRequisitos(p)
-      ? botonWA(`Hola, quiero consultar por ${referencia}. Leí los requisitos para alquilar y los cumplo.`, 'Cumplo los requisitos: consultar')
-      : botonWA(`Hola, quiero consultar por ${referencia}.`, 'Consultar por WhatsApp');
+      ? botonWA(`Hola, quiero consultar por ${referencia(p)}. Leí los requisitos para alquilar y los cumplo.\n${enlaceFicha(p)}`, 'Cumplo los requisitos: consultar')
+      : botonWA(`Hola, quiero consultar por ${referencia(p)}.\n${enlaceFicha(p)}`, 'Consultar por WhatsApp');
   const carac = [['Tipo', p.tipo], ['Dormitorios', p.dorm], ['Baños', p.banos], ['Sup. cubierta', p.cub && metros(p.cub)], ['Terreno', p.terr && metros(p.terr)], ['Cochera', p.cochera && 'Sí'], ['Código', p.codigo]]
     .filter(([, v]) => v).map(([k, v]) => `<div class="carac"><span>${k}</span><strong>${esc(v)}</strong></div>`).join('');
   const visor = !total ? sinFoto
@@ -376,7 +380,7 @@ function pintar() {
   // Donde hay requisitos para leer no va el botón flotante: el contacto es el de abajo de los requisitos
   const flotante = document.getElementById('wa-flotante');
   flotante.style.display = p && pideRequisitos(p) ? 'none' : '';
-  flotante.href = enlaceWA(p ? `Hola, quiero consultar por la propiedad ${p.codigo}: ${p.titulo}.` : 'Hola MeGa Consultora, quiero hacer una consulta.');
+  flotante.href = enlaceWA(p ? `Hola, quiero consultar por ${referencia(p)}.\n${enlaceFicha(p)}` : 'Hola MeGa Consultora, quiero hacer una consulta.');
 }
 
 document.getElementById('vista').addEventListener('click', e => {

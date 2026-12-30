@@ -111,3 +111,10 @@ test('las distintas formas de escribir el pueblo son una sola y no se repite en 
   assert.deepEqual(ver('Humberto Primo', 'Belgrano 10 - Barrio Norte'), ['Humberto 1°', 'Belgrano 10 - Barrio Norte']);
   assert.equal(ver('Humberto Illia', '')[0], 'Humberto Illia');
 });
+
+test('el mensaje de WhatsApp identifica la propiedad y lleva su enlace, desde cualquiera de los dos botones', async () => {
+  const w = await abrir({ filas: [{ ...casa, operacion: 'venta', titulo: 'Casa', direccion: 'Catamarca 366' }], hash: '#/propiedad/7' });
+  const esperado = 'Hola, quiero consultar por la propiedad V-7: Casa (Catamarca 366, Humberto 1°).\nhttps://megaconsultora.github.io/#/propiedad/7';
+  assert.equal(mensajeWA(w.ver()), esperado);
+  assert.equal(decodeURIComponent(w.flotante().href.split('text=')[1]), esperado);
+});
